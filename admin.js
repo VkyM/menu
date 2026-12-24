@@ -298,13 +298,42 @@ function addEventListeners() {
   });
 
   $('export-json').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(menuData, null, 2)], { type: 'application/json' });
+    const cleanMenu = {
+      restaurant: menuData.restaurant || {},
+      categories: menuData.categories.map((category) => {
+        const cleanCategory = {
+          name: category.name,
+          description: category.description || '',
+          image: category.image || ''
+        };
+        if (category.featured) cleanCategory.featured = true;
+        cleanCategory.items = category.items.map((item) => {
+          const cleanItem = {
+            name: item.name,
+            description: item.description || '',
+            smallPrice: Number(item.smallPrice ?? item.price ?? 0),
+            isVeg: item.isVeg !== false,
+            isPopular: Boolean(item.isPopular),
+            image: item.image || ''
+          };
+          if (item.bigPrice !== undefined && item.bigPrice !== null && item.bigPrice !== '') {
+            cleanItem.bigPrice = Number(item.bigPrice);
+          }
+          return cleanItem;
+        });
+        return cleanCategory;
+      })
+    };
+
+    const blob = new Blob([JSON.stringify(cleanMenu, null, 2)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = 'menu.json';
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
   $('import-json').addEventListener('change', async (event) => {
