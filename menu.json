@@ -1,0 +1,65 @@
+{
+  "restaurant": {
+    "name": "Crèmelia",
+    "tagline": "DESSERTS · Freshly made every day",
+    "phone": "+91 98765 43210",
+    "address": "Sweet Street, Bengaluru",
+    "logo": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=90",
+    "theme": {
+      "primaryColor": "#4b1f24",
+      "secondaryColor": "#d9b676",
+      "backgroundColor": "#f4efe5"
+    }
+  },
+  "categories": [
+    {
+      "name": "Signature Cheesecake Jars",
+      "description": "Creamy, rich and irresistibly smooth",
+      "image": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=1000&q=85",
+      "items": [
+        { "name": "Classic Vanilla", "description": "Silky vanilla cream", "smallPrice": 89, "bigPrice": 206, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Mango Cheesecake", "description": "Fresh mango finish", "smallPrice": 89, "bigPrice": 206, "isVeg": true, "isPopular": false, "image": "" },
+        { "name": "Strawberry Cheesecake", "description": "Berry compote", "smallPrice": 89, "bigPrice": 206, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Oreo Cheesecake", "description": "Chocolate cookie crumble", "smallPrice": 89, "bigPrice": 206, "isVeg": true, "isPopular": false, "image": "" },
+        { "name": "Lotus Biscoff", "description": "Caramel biscuit cream", "smallPrice": 116, "bigPrice": 215, "isVeg": true, "isPopular": true, "image": "" }
+      ]
+    },
+    {
+      "name": "Brownie Indulgence",
+      "description": "Fudgy brownies for chocolate lovers",
+      "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1000&q=85",
+      "items": [
+        { "name": "Classic Brownie", "description": "Warm cocoa brownie", "smallPrice": 49, "bigPrice": 89, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Chocolate Fudge", "description": "Deep chocolate sauce", "smallPrice": 69, "bigPrice": 109, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Nutella Brownie", "description": "Hazelnut chocolate", "smallPrice": 79, "bigPrice": 119, "isVeg": true, "isPopular": false, "image": "" },
+        { "name": "Pistachio Brownie", "description": "Roasted pistachios", "smallPrice": 89, "bigPrice": 129, "isVeg": true, "isPopular": false, "image": "" }
+      ]
+    },
+    {
+      "name": "Waffle Special",
+      "description": "Warm waffles · Choose any 4 flavours in one waffle",
+      "featured": true,
+      "image": "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=1800&q=90",
+      "items": [
+        { "name": "Chocolate Waffle", "description": "Chocolate sauce and crisp waffle", "smallPrice": 149, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "White Chocolate Waffle", "description": "Creamy white chocolate finish", "smallPrice": 149, "isVeg": true, "isPopular": false, "image": "" },
+        { "name": "Oreo Waffle", "description": "Oreo crumble and chocolate", "smallPrice": 149, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Nutella Waffle", "description": "Nutella hazelnut chocolate", "smallPrice": 169, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Biscoff Waffle", "description": "Caramelised biscuit spread", "smallPrice": 169, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "KitKat Waffle", "description": "Chocolate wafer crunch", "smallPrice": 179, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Any 4 Flavour in One Waffle", "description": "Pick any four waffle flavours", "smallPrice": 189, "isVeg": true, "isPopular": true, "image": "" }
+      ]
+    },
+    {
+      "name": "Shrikhand & Celebration Cakes",
+      "description": "Traditional favourites and signature slices",
+      "image": "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=1000&q=85",
+      "items": [
+        { "name": "Classic Shrikhand", "description": "Saffron and cardamom", "smallPrice": 45, "bigPrice": 65, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Mix Dry Fruit Shrikhand", "description": "Premium dry fruit blend", "smallPrice": 65, "bigPrice": 95, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Burnt Basque Cheesecake", "description": "Caramelised crust", "smallPrice": 119, "bigPrice": 169, "isVeg": true, "isPopular": true, "image": "" },
+        { "name": "Choco Lava Cake", "description": "Warm molten centre", "smallPrice": 89, "bigPrice": 149, "isVeg": true, "isPopular": true, "image": "" }
+      ]
+    }
+  ]
+}
