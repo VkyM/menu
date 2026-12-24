@@ -5,6 +5,7 @@
  */
 
 const MENU_JSON_PATH = './menu.json';
+let currentMenuData = null;
 
 // Inline SVG fallback generator so broken/missing local images still look sharp in print
 function createFallbackImage(label, bgHex = '#ff4500', accentHex = '#ffc107') {
@@ -140,23 +141,27 @@ function buildHeader(restaurant, isFirstPage) {
   const wrapper = document.createElement('header');
   if (isFirstPage) {
     wrapper.className = 'hero-header';
+    const menuUrl = 'https://cremelia.thalam.net';
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(menuUrl)}`;
     wrapper.innerHTML = `
-      <div class="hero-logo-wrap">
-        <img class="hero-logo" src="${escapeHTML(restaurant.logo)}" alt="${escapeHTML(restaurant.name)} logo" />
+      <div class="hero-qr-wrap">
+        <img class="hero-qr" src="${qrUrl}" alt="QR code for the menu website" />
+        <span>Order</span>
       </div>
-      <div class="hero-text">
-        <h1 class="hero-title">${escapeHTML(restaurant.name)}</h1>
-        <div class="hero-tagline-row">
-          <span class="hero-tagline">${escapeHTML(restaurant.tagline)}</span>
-          <span class="hero-pill">Signature Menu</span>
-        </div>
+      <div class="hero-title-banner">
+        <img class="hero-title-banner-img" src="logo-banner.png" alt="${escapeHTML(restaurant.name)} Desserts" />
+      </div>
+      <div class="hero-contact">
+        <strong>Address</strong>
+        <span>${escapeHTML(restaurant.address || '')}</span>
+        <span class="hero-phone">${escapeHTML(restaurant.phone || '')}</span>
       </div>
     `;
   } else {
     wrapper.className = 'compact-header';
     wrapper.innerHTML = `
       <div class="compact-header-left">
-        <img class="compact-logo" src="${escapeHTML(restaurant.logo)}" alt="${escapeHTML(restaurant.name)} logo" />
+        <img class="compact-logo" src="logo.png" alt="${escapeHTML(restaurant.name)} logo" />
         <span class="compact-title">${escapeHTML(restaurant.name)}</span>
       </div>
       <span class="compact-tagline">${escapeHTML(restaurant.tagline)}</span>
@@ -172,6 +177,8 @@ function buildCategorySection(section, theme) {
   const { category, items, isContinuation } = section;
   const sectionEl = document.createElement('section');
   sectionEl.className = `category-section${category.featured ? ' is-featured' : ''}`;
+  sectionEl.draggable = true;
+  sectionEl.dataset.categoryName = category.name;
 
   const countLabel = `${items.length} ${items.length === 1 ? 'Dish' : 'Dishes'}`;
   sectionEl.innerHTML = `
@@ -180,11 +187,14 @@ function buildCategorySection(section, theme) {
       <div class="category-banner-overlay"></div>
       <div class="category-banner-content">
         <div>
-          <span class="category-kicker">${isContinuation ? 'Continued' : 'Chef’s Selection'}</span>
           <h2 class="category-title">${escapeHTML(category.name)}</h2>
           <p class="category-desc">${escapeHTML(category.description || '')}</p>
         </div>
-        <span class="category-count">${countLabel}</span>
+        <div class="category-banner-actions no-print">
+          <span class="category-count">${countLabel}</span>
+          <button type="button" class="category-move" data-direction="left" title="Move category left" aria-label="Move category left">←</button>
+          <button type="button" class="category-move" data-direction="right" title="Move category right" aria-label="Move category right">→</button>
+        </div>
       </div>
     </div>
     <div class="items-grid"></div>
@@ -248,6 +258,7 @@ function buildFooter(restaurant, pageNumber, totalPages) {
 }
 
 function renderMenu(data) {
+  currentMenuData = data;
   const root = document.getElementById('menu-root');
   const restaurant = data.restaurant || {};
   const categories = Array.isArray(data.categories) ? data.categories : [];
@@ -282,20 +293,37 @@ function renderMenu(data) {
     const thirdColumn = document.createElement('div');
     thirdColumn.className = 'menu-column';
 
-    pageData.sections.forEach((section, sectionIndex) => {
-      const columns = [leftColumn, rightColumn, thirdColumn];
-      columns[sectionIndex % 3].appendChild(buildCategorySection(section, restaurant.theme));
-    });
+    const columnCount = getMenuColumnCount();
+    const columns = [leftColumn, rightColumn, thirdColumn].slice(0, columnCount);
+
+    if (columnCount === 2) {
+      thirdColumn.remove();
+    }
 
     body.appendChild(leftColumn);
     body.appendChild(rightColumn);
-    body.appendChild(thirdColumn);
+    if (columnCount === 3) body.appendChild(thirdColumn);
+
+    pageData.sections.forEach((section, sectionIndex) => {
+      const assignedColumn = Number.isInteger(section.category.column)
+        ? Math.max(0, Math.min(columnCount - 1, section.category.column))
+        : sectionIndex % columnCount;
+      columns[assignedColumn].appendChild(buildCategorySection(section, restaurant.theme));
+    });
+
     inner.appendChild(body);
 
     inner.appendChild(buildFooter(restaurant, index + 1, totalPages));
     pageEl.appendChild(inner);
     root.appendChild(pageEl);
   });
+
+  setupCategoryMovement();
+}
+
+function getMenuColumnCount() {
+  const saved = localStorage.getItem('cremelia-menu-column-count');
+  return saved === '2' ? 2 : 3;
 }
 
 function renderError(err) {
@@ -313,13 +341,118 @@ function renderError(err) {
   `;
 }
 
+function setupCategoryMovement() {
+  const root = document.getElementById('menu-root');
+
+  const saveCategoryColumn = (categoryName, column) => {
+    if (!currentMenuData) return;
+    const category = currentMenuData.categories.find((item) => item.name === categoryName);
+    if (!category) return;
+    category.column = Math.max(0, Math.min(2, column));
+    localStorage.setItem('cremelia-menu-data', JSON.stringify(currentMenuData));
+    renderMenu(currentMenuData);
+  };
+
+  root.querySelectorAll('.category-move').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const section = button.closest('.category-section');
+      const category = currentMenuData.categories.find((item) => item.name === section.dataset.categoryName);
+      if (!category) return;
+      const currentColumn = Number.isInteger(category.column)
+        ? category.column
+        : [...root.querySelectorAll('.menu-column')].indexOf(section.closest('.menu-column'));
+      const delta = button.dataset.direction === 'left' ? -1 : 1;
+      saveCategoryColumn(category.name, currentColumn + delta);
+    });
+  });
+
+  root.querySelectorAll('.category-section').forEach((section) => {
+    section.addEventListener('dragstart', () => section.classList.add('dragging'));
+    section.addEventListener('dragend', () => {
+      section.classList.remove('dragging');
+      root.querySelectorAll('.drop-target').forEach((column) => column.classList.remove('drop-target'));
+    });
+  });
+
+  root.querySelectorAll('.menu-column').forEach((column, columnIndex) => {
+    column.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      column.classList.add('drop-target');
+    });
+    column.addEventListener('dragleave', () => column.classList.remove('drop-target'));
+    column.addEventListener('drop', (event) => {
+      event.preventDefault();
+      const dragging = root.querySelector('.category-section.dragging');
+      if (!dragging) return;
+      saveCategoryColumn(dragging.dataset.categoryName, columnIndex);
+    });
+  });
+}
+
+function setupMenuControls() {
+  const root = document.documentElement;
+  const fontInput = document.getElementById('font-scale');
+  const fontOutput = document.getElementById('font-scale-output');
+  const bannerInput = document.getElementById('banner-height');
+  const bannerOutput = document.getElementById('banner-height-output');
+  const titleInput = document.getElementById('title-height');
+  const titleOutput = document.getElementById('title-height-output');
+  const columnInput = document.getElementById('menu-columns');
+
+  const applyFontScale = (scalePercent) => {
+    const scale = scalePercent / 100;
+    root.style.setProperty('--category-title-size', `${16 * scale}pt`);
+    root.style.setProperty('--category-desc-size', `${8 * scale}pt`);
+    root.style.setProperty('--category-kicker-size', `${8.5 * scale}pt`);
+    root.style.setProperty('--food-name-size', `${10 * scale}pt`);
+    root.style.setProperty('--food-desc-size', `${7.5 * scale}pt`);
+    const priceScale = 1 + ((scale - 1) * 0.5);
+    root.style.setProperty('--price-label-size', `${8.5 * priceScale}pt`);
+    root.style.setProperty('--price-value-size', `${11 * priceScale}pt`);
+    fontOutput.value = `${scalePercent}%`;
+  };
+
+  const applyBannerHeight = (heightMm) => {
+    root.style.setProperty('--category-banner-height', `${heightMm}mm`);
+    bannerOutput.value = `${heightMm} mm`;
+  };
+
+  const applyTitleHeight = (heightMm) => {
+    root.style.setProperty('--hero-header-height', `${heightMm}mm`);
+    titleOutput.value = `${heightMm} mm`;
+  };
+
+  fontInput.addEventListener('input', () => applyFontScale(Number(fontInput.value)));
+  bannerInput.addEventListener('input', () => applyBannerHeight(Number(bannerInput.value)));
+  titleInput.addEventListener('input', () => applyTitleHeight(Number(titleInput.value)));
+  columnInput.value = String(getMenuColumnCount());
+  columnInput.addEventListener('change', () => {
+    const count = Number(columnInput.value);
+    localStorage.setItem('cremelia-menu-column-count', String(count));
+    root.style.setProperty('--menu-column-count', String(count));
+    if (currentMenuData) renderMenu(currentMenuData);
+  });
+
+  root.style.setProperty('--menu-column-count', String(getMenuColumnCount()));
+  applyFontScale(Number(fontInput.value));
+  applyBannerHeight(Number(bannerInput.value));
+  applyTitleHeight(Number(titleInput.value));
+}
+
 async function initMenu() {
   try {
-    const response = await fetch(MENU_JSON_PATH, { cache: 'no-store' });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} (${response.statusText}) while loading ${MENU_JSON_PATH}`);
+    let data;
+    const savedMenu = localStorage.getItem('cremelia-menu-data');
+    if (savedMenu) {
+      data = JSON.parse(savedMenu);
+    } else {
+      const response = await fetch(MENU_JSON_PATH, { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} (${response.statusText}) while loading ${MENU_JSON_PATH}`);
+      }
+      data = await response.json();
     }
-    const data = await response.json();
     renderMenu(data);
   } catch (error) {
     console.error('Menu loading error:', error);
@@ -327,5 +460,8 @@ async function initMenu() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', initMenu);
+document.addEventListener('DOMContentLoaded', () => {
+  setupMenuControls();
+  initMenu();
+});
 

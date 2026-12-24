@@ -21,6 +21,31 @@
       <span class="toolbar-badge">A3 Landscape • Print Ready</span>
     </div>
     <div class="toolbar-actions">
+      <a href="menu-admin.html" class="btn-admin no-print">Manage Menu</a>
+      <div class="toolbar-controls no-print" aria-label="Menu preview controls">
+        <label class="toolbar-control" for="font-scale">
+          <span>Font</span>
+          <input id="font-scale" type="range" min="90" max="120" step="5" value="100" />
+          <output id="font-scale-output" for="font-scale">100%</output>
+        </label>
+        <label class="toolbar-control" for="banner-height">
+          <span>Banner</span>
+          <input id="banner-height" type="range" min="20" max="36" step="1" value="24" />
+          <output id="banner-height-output" for="banner-height">24 mm</output>
+        </label>
+        <label class="toolbar-control" for="title-height">
+          <span>Title</span>
+          <input id="title-height" type="range" min="16" max="28" step="1" value="20" />
+          <output id="title-height-output" for="title-height">20 mm</output>
+        </label>
+        <label class="toolbar-control column-control" for="menu-columns">
+          <span>Columns</span>
+          <select id="menu-columns">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+          </select>
+        </label>
+      </div>
       <span class="toolbar-hint">Enable “Background graphics” in print dialog</span>
       <button type="button" id="print-btn" class="btn-print" onclick="window.print()">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

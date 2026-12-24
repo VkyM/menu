@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu Management</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <div>
+      <p class="admin-eyebrow">Restaurant CMS</p>
+      <h1>Menu Management</h1>
+    </div>
+    <div class="admin-header-actions">
+      <a class="admin-button secondary" href="index.html">View Menu</a>
+      <button class="admin-button" id="save-menu" type="button">Save Changes</button>
+    </div>
+  </header>
+
+  <main class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="sidebar-heading">
+        <h2>Categories</h2>
+        <button class="icon-button" id="add-category" type="button" title="Add category" aria-label="Add category">+</button>
+      </div>
+      <div id="category-list" class="category-list"></div>
+      <div class="data-actions">
+        <button class="admin-button secondary" id="export-json" type="button">Export JSON</button>
+        <label class="admin-button secondary file-button" for="import-json">Import JSON</label>
+        <input id="import-json" type="file" accept="application/json,.json" hidden />
+      </div>
+    </aside>
+
+    <section class="admin-workspace">
+      <form id="category-form" class="category-form">
+        <input id="category-index" type="hidden" />
+        <div class="form-grid">
+          <label>
+            <span>Category name</span>
+            <input id="category-name" required placeholder="e.g. Signature Waffles" />
+          </label>
+          <label>
+            <span>Description</span>
+            <input id="category-description" placeholder="Short category description" />
+          </label>
+        </div>
+
+        <div class="banner-manager">
+          <div class="banner-preview" id="banner-preview">
+            <span>No banner selected</span>
+          </div>
+          <div class="banner-actions">
+            <label>
+              <span>Category banner image</span>
+              <input id="category-image-file" type="file" accept="image/*" />
+            </label>
+            <label>
+              <span>Or image URL</span>
+              <input id="category-image" type="url" placeholder="https://..." />
+            </label>
+            <label class="check-label">
+              <input id="category-featured" type="checkbox" />
+              Featured category
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="admin-button" type="submit">Save Category</button>
+          <button class="admin-button danger" id="delete-category" type="button">Delete Category</button>
+        </div>
+      </form>
+
+      <section class="items-section">
+        <div class="items-heading">
+          <div>
+            <p class="admin-eyebrow">Category Items</p>
+            <h2 id="items-category-name">Select a category</h2>
+          </div>
+          <button class="admin-button" id="add-item" type="button">+ Add Menu Item</button>
+        </div>
+        <div id="items-list" class="items-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="item-dialog">
+    <form id="item-form" method="dialog">
+      <div class="dialog-heading">
+        <h2 id="item-dialog-title">Add Menu Item</h2>
+        <button class="icon-button" id="close-item-dialog" type="button" aria-label="Close">×</button>
+      </div>
+      <input id="item-index" type="hidden" />
+      <div class="form-grid">
+        <label>
+          <span>Item name</span>
+          <input id="item-name" required placeholder="Chocolate Waffle" />
+        </label>
+        <label>
+          <span>Small price</span>
+          <input id="item-small-price" type="number" min="0" step="1" required placeholder="149" />
+        </label>
+        <label>
+          <span>Big price (optional)</span>
+          <input id="item-big-price" type="number" min="0" step="1" placeholder="Leave empty" />
+        </label>
+        <label>
+          <span>Description</span>
+          <input id="item-description" placeholder="Sauce and garnish" />
+        </label>
+      </div>
+      <div class="item-options">
+        <label class="check-label"><input id="item-veg" type="checkbox" checked /> Vegetarian</label>
+        <label class="check-label"><input id="item-popular" type="checkbox" /> Popular</label>
+      </div>
+      <div class="dialog-actions">
+        <button class="admin-button danger" id="delete-item" type="button">Delete</button>
+        <button class="admin-button" type="submit">Save Item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+  <script src="admin.js" defer></script>
+</body>
+</html>
